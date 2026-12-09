@@ -1201,6 +1201,9 @@ class ISMAGS:
                                     if self._ge_colors[n, gn] == sge_color
                                     if MONO_fits(sgn_in, graph.number_of_edges(n, gn))
                                 }
+                                if MONO_fits == operator.eq:
+                                    # induced: no sgn->sgn2 edge, so no gn->gn2 edge
+                                    gn2_cands.difference_update(graph_adj[gn])
                                 # Restrict predecessors as well as successors.
                                 cand_sets[sgn2] = cand_sets[sgn2] | {
                                     frozenset(gn2_cands)
@@ -1215,6 +1218,9 @@ class ISMAGS:
                                     if self._ge_colors[gn, n] == sge_color
                                     if MONO_fits(sgn_out, graph.number_of_edges(gn, n))
                                 }
+                                if MONO_fits == operator.eq:
+                                    # induced: no sgn2->sgn edge, so no gn2->gn edge
+                                    gn2_cands.difference_update(graph._pred[gn])
                             else:
                                 sgn_out = subgraph.number_of_edges(sgn, sgn2)
                                 sgn_in = subgraph.number_of_edges(sgn2, sgn)

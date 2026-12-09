@@ -685,11 +685,24 @@ def is_isomorphic(G, SG, edge_match=None, node_match=None):
 class TestDiGraphISO:
     @pytest.mark.parametrize("symmetry", [True, False])
     @pytest.mark.parametrize("graph_class", [nx.DiGraph, nx.MultiDiGraph])
-    def test_incoming_edge_subgraph_constraints(self, graph_class, symmetry):
-        graph = graph_class([(1, 3), (2, 3), (3, 1), (3, 2)])
-        subgraph = graph_class([(0, 1), (1, 2), (2, 0)])
+    @pytest.mark.parametrize(
+        ("graph_edges", "subgraph_edges"),
+        [
+            # A bidirectional star cannot contain a directed triangle.
+            ([(1, 3), (2, 3), (3, 1), (3, 2)], [(0, 1), (1, 2), (2, 0)]),
+            # A reciprocal pair does not induce a one-way edge.
+            ([(0, 1), (1, 0)], [(0, 1)]),
+            # Same for a path. The edge order makes the search reach node 0
+            # from node 1 as a predecessor rather than as a successor.
+            ([(0, 1), (1, 0), (1, 2)], [(1, 2), (0, 1)]),
+        ],
+    )
+    def test_incoming_edge_subgraph_constraints(
+        self, graph_class, symmetry, graph_edges, subgraph_edges
+    ):
+        graph = graph_class(graph_edges)
+        subgraph = graph_class(subgraph_edges)
 
-        # A bidirectional star cannot contain a directed triangle.
         matcher = iso.ISMAGS(graph, subgraph)
         assert not matcher.subgraph_is_isomorphic(symmetry=symmetry)
         assert list(matcher.subgraph_isomorphisms_iter(symmetry=symmetry)) == []
